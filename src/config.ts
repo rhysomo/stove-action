@@ -1,4 +1,4 @@
-/** CLI config를 escape-safe한 YAML-compatible JSON으로 직렬화한다. */
+/** CLI 설정을 YAML과 호환되는 JSON으로 직렬화합니다. 값의 이스케이프를 JSON에 맡기기 위해서입니다. */
 export function runConfig(upload: Upload, exclusions: UploadExclusions): string {
   return JSON.stringify(
     {

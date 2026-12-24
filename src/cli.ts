@@ -2,8 +2,6 @@ import * as toolCache from '@actions/tool-cache';
 import { chmod, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const downloads = 'https://dl-uploader.onstove.com/tools/UploadTool';
-
 /**
  * 공식 STOVE Uploader CLI를 내려받아 실행 파일의 경로를 돌려줍니다.
  *
@@ -39,6 +37,8 @@ export function cliDistribution(platform: NodeJS.Platform, architecture: string)
 
   return distribution;
 }
+
+const downloads = 'https://dl-uploader.onstove.com/tools/UploadTool';
 
 const distributions: Partial<Record<NodeJS.Platform, CliDistribution>> = {
   win32: { archive: 'STOVEUploaderCLI.zip', executable: 'STOVEUploaderCLI.exe' },
