@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   core.setSecret(upload.callerDetail);
 
   if (upload.description.length > 60) {
-    throw new Error(`description must be at most 60 characters; got ${upload.description.length}.`);
+    throw new Error(`description exceeds 60 characters (got ${upload.description.length}).`);
   }
 
   const source = await stat(upload.sourcePath).catch(() => null);
@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     if (exitCode !== 0) throw new Error(`STOVE Uploader CLI exited with code ${exitCode}.`);
 
     const buildUrl = uploadedBuildUrl(stdout);
-    if (!buildUrl) core.warning('The STOVE Uploader CLI succeeded, but its output did not include the build URL.');
+    if (!buildUrl) core.warning('STOVE Uploader CLI succeeded, but no build URL was found in stdout.');
 
     core.setOutput('build-url', buildUrl ?? '');
   } finally {

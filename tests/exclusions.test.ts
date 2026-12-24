@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { uploadExclusions } from '../src/exclusions.js';
 
 describe('uploadExclusions', () => {
-  it('discovers Unity DoNotShip directories and keeps store exclusions stable', async () => {
+  it('collects Unity DoNotShip directories case-insensitively along with default exclusions', async () => {
     const sourcePath = await mkdtemp(join(tmpdir(), 'stove-exclusions-test-'));
 
     try {

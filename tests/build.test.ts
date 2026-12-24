@@ -5,7 +5,7 @@ const url =
   'https://studio.onstove.com/en/d034dfd-6a7621c7_group/projects/3089-d034dfd-6a762252_pjt/products/105465/build/6b2a57a50b793a5dab84799efc310e846e2c3515';
 
 describe('uploadedBuildUrl', () => {
-  it('joins the URL the CLI wraps at 80 columns', () => {
+  it('extracts a URL wrapped across 80-column lines', () => {
     const output = [
       '2026-12-22 10:58:12,412 [INFO] Uploading new build for `GM-2AF6-6A762252_IND`  ',
       'finished successfully.                                                         ',
@@ -19,7 +19,7 @@ describe('uploadedBuildUrl', () => {
     expect(uploadedBuildUrl(output)).toBe(url);
   });
 
-  it('ignores the colors the CLI adds on GitHub Actions', () => {
+  it('strips ANSI control sequences before extracting the URL', () => {
     const output = [
       '\x1b[?25h\x1b[1;36m2026\x1b[0m-\x1b[1;36m12\x1b[0m-\x1b[1;36m24\x1b[0m \x1b[1;92m11:11:20\x1b[0m,\x1b[1;36m981\x1b[0m \x1b[1m[\x1b[0mINFO\x1b[1m]\x1b[0m Uploading new build for `GM-2AF6-6A762252_IND`   ',
       'finished successfully.                                                          ',
@@ -34,13 +34,13 @@ describe('uploadedBuildUrl', () => {
     );
   });
 
-  it('reads a URL printed on one line', () => {
+  it('extracts a single-line URL', () => {
     const output = `[INFO] Please visit here to check your new game build:\n${url}\n[INFO] End STOVE Uploader.\n`;
 
     expect(uploadedBuildUrl(output)).toBe(url);
   });
 
-  it('reports absence when the CLI printed no build URL', () => {
+  it('returns null when stdout contains no valid build URL', () => {
     expect(uploadedBuildUrl('[ERROR] Login failed.')).toBeNull();
     expect(
       uploadedBuildUrl('Please visit here to check your new game build:\nhttps://studio.onstove.com/en/'),

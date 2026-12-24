@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { runConfig, type Upload, type UploadExclusions } from '../src/config.js';
 
 describe('runConfig', () => {
-  it('writes only the required STOVE CLI fields without changing credential text', () => {
+  it('serializes required CLI fields while preserving special characters in credentials', () => {
     const upload: Upload = {
       gameId: 'revive',
       sourcePath: 'C:\\build\\Windows',
