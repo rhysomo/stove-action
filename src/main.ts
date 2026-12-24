@@ -3,6 +3,7 @@ import * as exec from '@actions/exec';
 import { mkdtemp, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { uploadedBuildUrl } from './build.js';
 import { cleanup, workDirectoryState } from './cleanup.js';
 import { prepareCli } from './cli.js';
 import { runConfig, type Upload } from './config.js';
@@ -42,8 +43,13 @@ async function main(): Promise<void> {
     const exclusions = await uploadExclusions(upload.sourcePath);
     await writeFile(config, runConfig(upload, exclusions), { encoding: 'utf8', mode: 0o600 });
 
-    const exitCode = await exec.exec(executable, ['-c', config], { ignoreReturnCode: true });
+    const { exitCode, stdout } = await exec.getExecOutput(executable, ['-c', config], { ignoreReturnCode: true });
     if (exitCode !== 0) throw new Error(`STOVE Uploader CLI exited with code ${exitCode}.`);
+
+    const buildUrl = uploadedBuildUrl(stdout);
+    if (!buildUrl) core.warning('The STOVE Uploader CLI succeeded, but its output did not include the build URL.');
+
+    core.setOutput('build-url', buildUrl ?? '');
   } finally {
     await cleanup(workDirectory);
   }

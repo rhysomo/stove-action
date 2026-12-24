@@ -22,6 +22,10 @@ inputs:
     description: Caller-detail key issued by STOVE support (store.support@smilegate.com).
     required: true
 
+outputs:
+  build-url:
+    description: STOVE Studio page of the uploaded build. Empty when the CLI did not report one.
+
 runs:
   using: node24
   main: dist/main/index.js

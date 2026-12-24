@@ -7,6 +7,8 @@
 ```yaml
 deploy-stove:
   runs-on: ubuntu-latest
+  outputs:
+    build-url: ${{ steps.upload.outputs.build-url }}
   steps:
     - uses: actions/download-artifact@v8
       with:
@@ -14,6 +16,7 @@ deploy-stove:
         path: build
 
     - uses: rhysomo/stove-action@v1
+      id: upload
       with:
         game-id: ${{ vars.STOVE_GAME_ID }}
         source-path: build
@@ -42,6 +45,14 @@ deploy-stove:
 - Unity가 생성한 `*_BurstDebugInformation_DoNotShip`, `*_BackUpThisFolder_ButDontShipItWithYourGame` 디렉터리
 
 재시도와 진행 표시 동작은 공식 CLI 기본값을 그대로 사용합니다.
+
+## 출력값
+
+| 이름        | 설명                                                                        |
+| ----------- | --------------------------------------------------------------------------- |
+| `build-url` | 업로드한 빌드의 STOVE Studio 관리 페이지 주소. CLI가 알려 주지 않으면 빈 값 |
+
+공식 CLI가 결과를 알려 주는 방법은 성공 메시지와 함께 콘솔에 출력하는 이 주소뿐이므로, 액션은 CLI의 출력에서 주소를 읽습니다. 출력 형식이 바뀌어 주소를 찾지 못해도 업로드는 성공으로 처리하고 경고만 남깁니다.
 
 ## 요구 사항 및 동작
 
