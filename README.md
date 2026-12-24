@@ -6,7 +6,7 @@
 
 ```yaml
 deploy-stove:
-  runs-on: windows-latest
+  runs-on: ubuntu-latest
   steps:
     - uses: actions/download-artifact@v8
       with:
@@ -26,7 +26,7 @@ deploy-stove:
 ## 입력값
 
 | 이름            | 설명                                        |
-|-----------------|---------------------------------------------|
+| --------------- | ------------------------------------------- |
 | `game-id`       | 업로드 대상 게임의 STOVE 게임 ID.           |
 | `source-path`   | 업로드할 빌드가 들어 있는 디렉터리.         |
 | `description`   | STOVE Studio에 표시되는 빌드 설명 (1~60자). |
@@ -45,7 +45,7 @@ deploy-stove:
 
 ## 요구 사항 및 동작
 
-- `windows` 러너를 사용하세요. STOVE Uploader CLI는 Windows 전용 실행 파일입니다.
+- Linux 또는 Windows의 x64 러너를 사용하세요. STOVE가 배포하는 CLI는 이 두 가지입니다. Linux판의 공식 지원 환경은 Debian 12이며, `ubuntu-latest`에서도 실행됩니다.
 - `caller-detail` 키는 STOVE 지원팀 (store.support@smilegate.com)에 요청해 발급받으세요.
 - 대상 게임에만 권한이 제한된 전용 STOVE 팀 계정 사용을 권장합니다.
 - 이 액션은 CLI를 다운로드하고 인증 정보가 담긴 설정 파일을 `RUNNER_TEMP` 아래에 기록합니다. 업로드가 끝나면 해당 실행 전용 디렉터리를 삭제하며, 잡 종료 시 `runs.post`에서 동일한 멱등
