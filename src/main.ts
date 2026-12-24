@@ -1,21 +1,15 @@
 import * as core from '@actions/core';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { mkdtemp, readdir, stat, writeFile } from 'node:fs/promises';
+import * as exec from '@actions/exec';
+import { mkdtemp, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import extract from 'extract-zip';
+import { uploadedBuildUrl } from './build.js';
 import { cleanup, workDirectoryState } from './cleanup.js';
+import { prepareCli } from './cli.js';
 import { runConfig, type Upload } from './config.js';
 import { uploadExclusions } from './exclusions.js';
 
-const cliUrl = 'https://dl-sgvn.onstove.com/tools/UploadTool/STOVEUploaderCLI.zip';
-
 async function main(): Promise<void> {
-  if (process.platform !== 'win32') {
-    throw new Error('The STOVE Uploader CLI only runs on Windows; run this action on a windows runner.');
-  }
-
   const upload: Upload = {
     gameId: core.getInput('game-id', { required: true }),
     sourcePath: resolve(core.getInput('source-path', { required: true })),
@@ -43,40 +37,19 @@ async function main(): Promise<void> {
   try {
     core.saveState(workDirectoryState, workDirectory);
 
-    const executable = await core.group('Prepare STOVE Uploader CLI', async () => {
-      const archive = join(workDirectory, 'STOVEUploaderCLI.zip');
-      const response = await fetch(cliUrl);
-
-      if (!response.ok) {
-        throw new Error(`STOVE Uploader CLI download failed with HTTP ${response.status}.`);
-      }
-
-      await writeFile(archive, Buffer.from(await response.arrayBuffer()));
-
-      const extracted = join(workDirectory, 'cli');
-      await extract(archive, { dir: extracted });
-
-      const entries = await readdir(extracted, { withFileTypes: true, recursive: true });
-      const entry = entries.find(
-        (candidate) => candidate.isFile() && candidate.name.toLowerCase() === 'stoveuploadercli.exe',
-      );
-
-      if (!entry) {
-        throw new Error('STOVEUploaderCLI.exe was not found in the downloaded archive.');
-      }
-
-      return join(entry.parentPath, entry.name);
-    });
+    const executable = await core.group('Prepare STOVE Uploader CLI', () => prepareCli(workDirectory));
 
     const config = join(workDirectory, 'run-config.yaml');
     const exclusions = await uploadExclusions(upload.sourcePath);
     await writeFile(config, runConfig(upload, exclusions), { encoding: 'utf8', mode: 0o600 });
 
-    const child = spawn(executable, ['-c', config], { stdio: 'inherit' });
-    const [code] = (await once(child, 'close')) as [number | null];
-    if (code !== 0) {
-      throw new Error(`STOVE Uploader CLI exited with code ${code ?? 'unknown'}.`);
-    }
+    const { exitCode, stdout } = await exec.getExecOutput(executable, ['-c', config], { ignoreReturnCode: true });
+    if (exitCode !== 0) throw new Error(`STOVE Uploader CLI exited with code ${exitCode}.`);
+
+    const buildUrl = uploadedBuildUrl(stdout);
+    if (!buildUrl) core.warning('The STOVE Uploader CLI succeeded, but its output did not include the build URL.');
+
+    core.setOutput('build-url', buildUrl ?? '');
   } finally {
     await cleanup(workDirectory);
   }
