@@ -16,6 +16,11 @@ export function uploadedBuildUrl(output: string): string | null {
   return buildUrl.exec(unwrapped)?.[0] ?? null;
 }
 
+/** 빌드 URL의 마지막 경로 구간인 빌드 ID를 반환한다. */
+export function buildId(url: string): string {
+  return url.slice(url.lastIndexOf('/') + 1);
+}
+
 const announcement = 'Please visit here to check your new game build:';
 
 // 빌드 ID는 40자리 16진수이며, 개행 제거 시 후속 로그가 바로 이어지므로 길이로 경계를 제한한다.
