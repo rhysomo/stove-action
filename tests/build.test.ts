@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { uploadedBuildUrl } from '../src/build.js';
+import { buildId, uploadedBuildUrl } from '../src/build.js';
 
 const url =
   'https://studio.onstove.com/en/d034dfd-6a7621c7_group/projects/3089-d034dfd-6a762252_pjt/products/105465/build/6b2a57a50b793a5dab84799efc310e846e2c3515';
@@ -45,5 +45,11 @@ describe('uploadedBuildUrl', () => {
     expect(
       uploadedBuildUrl('Please visit here to check your new game build:\nhttps://studio.onstove.com/en/'),
     ).toBeNull();
+  });
+});
+
+describe('buildId', () => {
+  it('takes the last segment of the build URL', () => {
+    expect(buildId(url)).toBe('6b2a57a50b793a5dab84799efc310e846e2c3515');
   });
 });

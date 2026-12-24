@@ -25,6 +25,10 @@ inputs:
 outputs:
   build-url:
     description: 업로드된 빌드의 STOVE Studio 관리 페이지 URL. 추출하지 못하면 빈 값.
+  build-id:
+    description: 업로드된 빌드의 ID. build-url의 마지막 경로 구간이며, URL이 없으면 빈 값.
+  build-short-id:
+    description: build-id의 앞 8자. 빌드마다 달라지는 부분.
 
 runs:
   using: node24

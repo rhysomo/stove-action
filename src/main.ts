@@ -3,7 +3,7 @@ import * as exec from '@actions/exec';
 import { mkdtemp, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { uploadedBuildUrl } from './build.js';
+import { buildId, uploadedBuildUrl } from './build.js';
 import { cleanup, workDirectoryState } from './cleanup.js';
 import { prepareCli } from './cli.js';
 import { runConfig, type Upload } from './config.js';
@@ -49,7 +49,11 @@ async function main(): Promise<void> {
     const buildUrl = uploadedBuildUrl(stdout);
     if (!buildUrl) core.warning('STOVE Uploader CLI succeeded, but no build URL was found in stdout.');
 
+    const id = buildUrl ? buildId(buildUrl) : '';
+
     core.setOutput('build-url', buildUrl ?? '');
+    core.setOutput('build-id', id);
+    core.setOutput('build-short-id', id.slice(0, 8));
   } finally {
     await cleanup(workDirectory);
   }
