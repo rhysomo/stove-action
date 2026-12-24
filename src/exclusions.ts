@@ -1,11 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import type { UploadExclusions } from './config.js';
 
-const fileNames = ['steam_api.dll', 'steam_api64.dll', 'Steamworks.NET.txt', 'steam_appid.txt'];
-const extensions = ['pdb'];
-const unityDirectorySuffixes = ['_BurstDebugInformation_DoNotShip', '_BackUpThisFolder_ButDontShipItWithYourGame'];
-
-/** 업로드 소스를 바꾸지 않고 공식 CLI에 전달할 제외 목록을 만든다. */
+/** 업로드 소스를 바꾸지 않고 공식 CLI에 전달할 제외 목록을 만듭니다. */
 export async function uploadExclusions(sourcePath: string): Promise<UploadExclusions> {
   const entries = await readdir(sourcePath, { withFileTypes: true, recursive: true });
   const directoryNames = entries
@@ -33,3 +29,7 @@ function uniqueCaseInsensitive(values: string[]): string[] {
 
   return [...unique.values()].sort((left, right) => left.localeCompare(right));
 }
+
+const fileNames = ['steam_api.dll', 'steam_api64.dll', 'Steamworks.NET.txt', 'steam_appid.txt'];
+const extensions = ['pdb'];
+const unityDirectorySuffixes = ['_BurstDebugInformation_DoNotShip', '_BackUpThisFolder_ButDontShipItWithYourGame'];
