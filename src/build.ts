@@ -1,12 +1,11 @@
 import { stripVTControlCharacters } from 'node:util';
 
 /**
- * CLI의 출력에서 업로드한 빌드의 STOVE Studio 관리 페이지 주소를 찾습니다.
+ * CLI 표준 출력에서 업로드된 빌드의 STOVE Studio 관리 페이지 URL을 추출한다.
  *
- * - CLI가 결과를 알려 주는 공식 경로는 성공 메시지 뒤에 출력하는 이 주소뿐입니다.
- * - CLI는 출력을 80자 폭으로 접으므로, 주소가 여러 줄로 나뉘어도 이어 붙여 읽습니다.
- * - GitHub Actions에서는 CLI가 출력에 색을 입히므로, 제어 문자를 걷어낸 뒤에 읽습니다.
- * - 찾지 못하면 null입니다. 업로드의 성공 여부는 종료 코드로 판단합니다.
+ * - CLI가 80컬럼 기준으로 줄바꿈하고 GitHub Actions 환경에서 ANSI 제어 시퀀스를 포함하므로,
+ *   제어 문자를 제거하고 줄을 이어 붙인 뒤 파싱한다.
+ * - URL을 찾지 못하면 null을 반환한다. 업로드 성공 여부는 CLI 종료 코드로 판정한다.
  */
 export function uploadedBuildUrl(output: string): string | null {
   const plain = stripVTControlCharacters(output);
@@ -19,5 +18,5 @@ export function uploadedBuildUrl(output: string): string | null {
 
 const announcement = 'Please visit here to check your new game build:';
 
-// 빌드 ID는 16진수 40자이며, 줄을 이어 붙이면 바로 뒤에 다음 로그가 붙으므로 길이로 끝을 정합니다.
+// 빌드 ID는 40자리 16진수이며, 개행 제거 시 후속 로그가 바로 이어지므로 길이로 경계를 제한한다.
 const buildUrl = /https:\/\/studio\.onstove\.com\/[^\s]*?\/build\/[0-9a-f]{40}/;

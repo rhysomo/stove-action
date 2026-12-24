@@ -1,30 +1,30 @@
 name: STOVE Upload
-description: Upload a game build to STOVE Studio with the official STOVE Uploader CLI.
+description: 공식 STOVE Uploader CLI로 게임 빌드를 STOVE Studio에 업로드합니다.
 author: insd47
 
 inputs:
   game-id:
-    description: STOVE game ID of the target product.
+    description: 업로드 대상 게임의 STOVE 게임 ID.
     required: true
   source-path:
-    description: Directory containing the build to upload.
+    description: 업로드할 빌드 디렉터리 경로.
     required: true
   description:
-    description: Build description shown in STOVE Studio (1-60 characters).
+    description: STOVE Studio에 표시할 빌드 설명 (1~60자).
     required: true
   user-id:
-    description: STOVE account email with access to the target product.
+    description: 대상 게임에 접근 권한이 있는 STOVE 계정 이메일.
     required: true
   password:
-    description: STOVE account password.
+    description: STOVE 계정 비밀번호.
     required: true
   caller-detail:
-    description: Caller-detail key issued by STOVE support (store.support@smilegate.com).
+    description: STOVE 지원팀(store.support@smilegate.com)에서 발급받은 caller-detail 키.
     required: true
 
 outputs:
   build-url:
-    description: STOVE Studio page of the uploaded build. Empty when the CLI did not report one.
+    description: 업로드된 빌드의 STOVE Studio 관리 페이지 URL. 추출하지 못하면 빈 값.
 
 runs:
   using: node24

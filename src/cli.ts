@@ -3,9 +3,9 @@ import { chmod, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * 공식 STOVE Uploader CLI를 내려받아 실행 파일의 경로를 돌려줍니다.
+ * 공식 STOVE Uploader CLI를 다운로드하여 실행 파일 경로를 반환한다.
  *
- * - Windows판이 실행마다 스스로 갱신하므로, 러너에 캐시하지 않고 매번 최신 배포본을 받습니다.
+ * Windows 바이너리는 실행 시 자동 업데이트되므로 러너 캐시를 사용하지 않는다.
  */
 export async function prepareCli(directory: string): Promise<string> {
   const { archive, executable } = cliDistribution(process.platform, process.arch);
@@ -25,13 +25,13 @@ export async function prepareCli(directory: string): Promise<string> {
   return path;
 }
 
-/** 러너의 플랫폼에 맞는 CLI 배포본을 고릅니다. STOVE는 Windows와 Linux의 x64용만 배포합니다. */
+/** 러너 플랫폼에 대응하는 CLI 배포본 정보를 반환한다. (Windows/Linux x64만 지원) */
 export function cliDistribution(platform: NodeJS.Platform, architecture: string): CliDistribution {
   const distribution = architecture === 'x64' ? distributions[platform] : undefined;
 
   if (!distribution) {
     throw new Error(
-      `The STOVE Uploader CLI is not available for ${platform}-${architecture}; use a Windows or Linux x64 runner.`,
+      `Unsupported runner platform ${platform}-${architecture}; STOVE Uploader CLI supports Windows and Linux x64 only.`,
     );
   }
 
@@ -46,8 +46,6 @@ const distributions: Partial<Record<NodeJS.Platform, CliDistribution>> = {
 };
 
 export interface CliDistribution {
-  /** 배포 서버의 압축 파일 이름 */
   archive: string;
-  /** 압축 안의 실행 파일 이름 */
   executable: string;
 }

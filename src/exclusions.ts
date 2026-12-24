@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import type { UploadExclusions } from './config.js';
 
-/** 업로드 소스를 바꾸지 않고 공식 CLI에 전달할 제외 목록을 만듭니다. */
+/** 원본 빌드 디렉터리를 수정하지 않고 CLI에 전달할 제외 목록을 생성한다. */
 export async function uploadExclusions(sourcePath: string): Promise<UploadExclusions> {
   const entries = await readdir(sourcePath, { withFileTypes: true, recursive: true });
   const directoryNames = entries

@@ -1,6 +1,6 @@
 # STOVE Upload
 
-공식 [STOVE Uploader CLI](https://studiodocs.onstove.com/build-management/uploader-cli)를 사용해 게임 빌드를 STOVE Studio에 업로드합니다.
+공식 [STOVE Uploader CLI](https://studiodocs.onstove.com/build-management/uploader-cli)를 사용하여 게임 빌드를 STOVE Studio에 업로드합니다.
 
 ## 사용법
 
@@ -20,7 +20,7 @@ deploy-stove:
       with:
         game-id: ${{ vars.STOVE_GAME_ID }}
         source-path: build
-        description: ${{ github.ref_name }} (${{ github.sha }})
+        description: ${{ github.ref_name }}
         user-id: ${{ secrets.STOVE_USER_ID }}
         password: ${{ secrets.STOVE_PASSWORD }}
         caller-detail: ${{ secrets.STOVE_CALLER_DETAIL }}
@@ -28,42 +28,40 @@ deploy-stove:
 
 ## 입력값
 
-| 이름            | 설명                                        |
-| --------------- | ------------------------------------------- |
-| `game-id`       | 업로드 대상 게임의 STOVE 게임 ID.           |
-| `source-path`   | 업로드할 빌드가 들어 있는 디렉터리.         |
-| `description`   | STOVE Studio에 표시되는 빌드 설명 (1~60자). |
-| `user-id`       | STOVE 계정 이메일.                          |
-| `password`      | STOVE 계정 비밀번호.                        |
-| `caller-detail` | STOVE 지원팀에서 발급받은 caller-detail 키. |
+| 이름            | 설명                                               |
+| --------------- | -------------------------------------------------- |
+| `game-id`       | 필수. 업로드 대상 게임의 STOVE 게임 ID             |
+| `source-path`   | 필수. 업로드할 빌드 디렉터리 경로                  |
+| `description`   | 필수. STOVE Studio에 표시할 빌드 설명 (1~60자)     |
+| `user-id`       | 필수. STOVE 계정 이메일                            |
+| `password`      | 필수. STOVE 계정 비밀번호                          |
+| `caller-detail` | 필수. STOVE 지원팀에서 발급받은 `caller-detail` 키 |
 
-모든 입력값은 필수입니다. 이 액션은 소스 디렉터리를 수정하거나 별도 staging copy를 만들지 않습니다. 대신 공식 Uploader CLI의 `excluded_setting`으로 다음 파일만 업로드에서
-제외합니다.
+업로드 시 원본 디렉터리를 변경하지 않고, 공식 CLI의 `excluded_setting`을 통해 아래 항목을 제외합니다.
 
 - Steam 런타임 파일: `steam_api.dll`, `steam_api64.dll`, `Steamworks.NET.txt`, `steam_appid.txt`
 - 디버그 심볼: `*.pdb`
-- Unity가 생성한 `*_BurstDebugInformation_DoNotShip`, `*_BackUpThisFolder_ButDontShipItWithYourGame` 디렉터리
+- Unity 디버그·백업 디렉터리: `*_BurstDebugInformation_DoNotShip`, `*_BackUpThisFolder_ButDontShipItWithYourGame`
 
-재시도와 진행 표시 동작은 공식 CLI 기본값을 그대로 사용합니다.
+재시도와 진행률 표시는 공식 CLI의 기본 동작을 따릅니다.
 
 ## 출력값
 
-| 이름        | 설명                                                                        |
-| ----------- | --------------------------------------------------------------------------- |
-| `build-url` | 업로드한 빌드의 STOVE Studio 관리 페이지 주소. CLI가 알려 주지 않으면 빈 값 |
+| 이름        | 설명                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| `build-url` | 업로드된 빌드의 STOVE Studio 관리 페이지 URL. 출력에서 찾지 못하면 빈 값 |
 
-공식 CLI가 결과를 알려 주는 방법은 성공 메시지와 함께 콘솔에 출력하는 이 주소뿐이므로, 액션은 CLI의 출력에서 주소를 읽습니다. 출력 형식이 바뀌어 주소를 찾지 못해도 업로드는 성공으로 처리하고 경고만 남깁니다.
+CLI 표준 출력에서 빌드 URL을 파싱합니다. 출력 형식 변경 등으로 URL을 추출하지 못하면 경고만 기록하며, 업로드 성공 여부는 CLI 종료 코드로 판정합니다.
 
 ## 요구 사항 및 동작
 
-- Linux 또는 Windows의 x64 러너를 사용하세요. STOVE가 배포하는 CLI는 이 두 가지입니다. Linux판의 공식 지원 환경은 Debian 12이며, `ubuntu-latest`에서도 실행됩니다.
-- `caller-detail` 키는 STOVE 지원팀 (store.support@smilegate.com)에 요청해 발급받으세요.
-- 대상 게임에만 권한이 제한된 전용 STOVE 팀 계정 사용을 권장합니다.
-- 이 액션은 CLI를 다운로드하고 인증 정보가 담긴 설정 파일을 `RUNNER_TEMP` 아래에 기록합니다. 업로드가 끝나면 해당 실행 전용 디렉터리를 삭제하며, 잡 종료 시 `runs.post`에서 동일한 멱등
-  정리를 다시 수행합니다.
-- 업로드하면 빌드가 게임의 빌드 목록에 등록됩니다. 라이브 적용은 여전히 [STOVE Studio](https://studio.onstove.com) 웹 콘솔에서 해야 합니다.
-- 빌드 내 파일 이름에는 한글, 공백, 특수문자를 사용할 수 없습니다.
-- `DRMChecker.dll`, `combinedata_manifest` 등 STOVE가 생성하는 예약된 이름은 클린 빌드에 포함하지 마세요.
+- Windows 및 Linux x64 러너만 지원합니다(STOVE Uploader CLI 배포 대상). Linux 버전의 공식 지원 환경은 Debian 12이며 `ubuntu-latest`에서도 동작합니다.
+- `caller-detail` 키는 STOVE 지원팀(`store.support@smilegate.com`)을 통해 발급받습니다.
+- 대상 게임으로 권한이 제한된 전용 STOVE 팀 계정 사용을 권장합니다.
+- CLI 바이너리와 인증 정보가 포함된 설정 파일은 `RUNNER_TEMP` 하위 임시 디렉터리에 생성되며, 업로드 종료 시와 잡 종료 단계(`runs.post`)에서 모두 삭제됩니다.
+- 업로드된 빌드는 STOVE Studio 빌드 목록에 등록되며, 라이브 반영은 [STOVE Studio](https://studio.onstove.com) 웹 콘솔에서 수행합니다.
+- 빌드 내부 파일명에는 한글, 공백, 특수문자를 사용할 수 없습니다.
+- `DRMChecker.dll`, `combinedata_manifest` 등 STOVE 예약 파일명은 클린 빌드에 포함할 수 없습니다.
 
 ## 라이선스
 

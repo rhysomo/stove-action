@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanup } from '../src/cleanup.js';
 
 describe('cleanup', () => {
-  it('removes the work directory and remains safe to repeat from post', async () => {
+  it('removes the work directory idempotently', async () => {
     const workDirectory = await mkdtemp(join(tmpdir(), 'stove-upload-test-'));
     await writeFile(join(workDirectory, 'run-config.yaml'), 'secret');
 
