@@ -1,6 +1,6 @@
 {
   "name": "stove-action",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "공식 STOVE Uploader CLI로 게임 빌드를 STOVE Studio에 업로드하는 GitHub Action",
   "private": true,
   "type": "module",
