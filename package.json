@@ -1,11 +1,11 @@
 {
-  "name": "stove-actions",
+  "name": "stove-action",
   "version": "0.1.0",
-  "description": "A GitHub Action for uploading game builds to STOVE Studio.",
+  "description": "공식 STOVE Uploader CLI로 게임 빌드를 STOVE Studio에 업로드하는 GitHub Action",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ncc build src/main.ts -o dist/main --minify && ncc build src/post.ts -o dist/post --minify",
+    "build": "ncc build src/main.ts -o dist/main && ncc build src/post.ts -o dist/post",
     "check": "pnpm format:check && pnpm typecheck && pnpm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
